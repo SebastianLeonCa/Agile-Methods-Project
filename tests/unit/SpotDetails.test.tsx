@@ -20,7 +20,7 @@ describe("SpotDetails", () => {
     expect(screen.getByText("Reported Nov 1, 2026")).toBeInTheDocument();
   });
 
-  it("shows before and after photos for a cleaned spot", () => {
+  it("shows a before & after slider and a share button for a cleaned spot", () => {
     render(
       <SpotDetails
         spot={makeSpot({ status: "clean", after_photo_url: "https://picsum.photos/seed/after/800/600" })}
@@ -30,6 +30,9 @@ describe("SpotDetails", () => {
     expect(screen.getByRole("img", { name: /^Before photo of/ })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /^After photo of/ })).toBeInTheDocument();
     expect(screen.getByText("Clean")).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Compare before and after" })).toBeInTheDocument();
+    expect(screen.getByText("Cleaned up by the community!")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
   });
 
   it("calls onClose when the close button is clicked", () => {

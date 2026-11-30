@@ -2,6 +2,7 @@
 
 import { Check, MapPin, Plus, Search } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useTransition } from "react";
 import { confirmSpot } from "@/app/map/actions";
 import AuthPromptModal from "@/components/AuthPromptModal";
@@ -29,9 +30,12 @@ export function MapLoading() {
 }
 
 /** The full-screen map with its floating top bar, filters, legend, details / report panel and login prompt. */
-export default function SpotExplorer({ spots, userId }: { spots: MapSpot[]; userId: string | null }) {
+type Props = { spots: MapSpot[]; userId: string | null; initialSpotId?: string | null };
+
+export default function SpotExplorer({ spots, userId, initialSpotId = null }: Props) {
   const shown = useShownOnly();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const router = useRouter();
+  const [selectedId, setSelectedId] = useState<string | null>(initialSpotId);
   const [filters, setFilters] = useState<SpotFilters>(NO_FILTERS);
   // Report mode: null = off; pin null = waiting for the user to tap the map.
   const [report, setReport] = useState<{ pin: LatLng | null } | null>(null);
@@ -83,6 +87,11 @@ export default function SpotExplorer({ spots, userId }: { spots: MapSpot[]; user
     if (!userId) return setAuthPrompt("report a spot");
     setSelectedId(null);
     setReport({ pin: null });
+  }
+
+  function onOrganize(spotId: string) {
+    if (!userId) return setAuthPrompt("organize a cleanup");
+    router.push(`/events/new?spot=${spotId}`);
   }
 
   function onConfirm(spotId: string) {
@@ -156,6 +165,8 @@ export default function SpotExplorer({ spots, userId }: { spots: MapSpot[]; user
             pending: confirming,
             onConfirm: () => onConfirm(selected.id),
           }}
+          events={selected.events}
+          onOrganize={() => onOrganize(selected.id)}
         />
       )}
       {report?.pin && userId && (

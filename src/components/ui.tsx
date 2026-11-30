@@ -9,6 +9,10 @@ export const buttonClass = cn(buttonBase, "bg-brand text-white shadow-sm hover:b
 export const secondaryButtonClass = cn(buttonBase, "border border-line bg-white text-ink shadow-sm hover:bg-surface");
 export const ghostButtonClass = cn(buttonBase, "text-ink hover:bg-surface");
 
+/** A radio or checkbox shown as a pill: put the (sr-only) input inside the label. */
+export const chipClass =
+  "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface has-checked:border-brand has-checked:bg-brand-soft has-checked:text-green-900 has-focus-visible:ring-4 has-focus-visible:ring-brand/20";
+
 export const inputClass =
   "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink shadow-sm transition-shadow duration-150 placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none aria-[invalid=true]:border-high";
 

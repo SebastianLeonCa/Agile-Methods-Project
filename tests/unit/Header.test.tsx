@@ -6,10 +6,11 @@ import Header from "@/components/Header";
 vi.mock("@/components/UserMenu", () => ({ default: () => <div>user menu</div> }));
 
 describe("Header", () => {
-  it("shows the logo, the Map link and the user menu", () => {
+  it("shows the logo, the Map and Events links and the user menu", () => {
     render(<Header />);
     expect(screen.getByRole("link", { name: "CleanUp Map home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Map" })).toHaveAttribute("href", "/map");
+    expect(screen.getByRole("link", { name: "Events" })).toHaveAttribute("href", "/events");
     expect(screen.getByText("user menu")).toBeInTheDocument();
   });
 });

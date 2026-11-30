@@ -56,4 +56,20 @@ describe("SpotDetails", () => {
     render(<SpotDetails spot={makeSpot({ status: "clean" })} onClose={() => {}} confirmations={confirmations} />);
     expect(screen.queryByRole("button", { name: "Confirm still dirty" })).not.toBeInTheDocument();
   });
+
+  it("links to the spot's upcoming cleanup and lets users organize one", () => {
+    const onOrganize = vi.fn();
+    const event = { id: "e1", title: "Saturday lake cleanup", starts_at: "2026-12-05T15:00:00Z", status: "scheduled" as const };
+    render(<SpotDetails spot={makeSpot({ status: "planned" })} onClose={() => {}} events={[event]} onOrganize={onOrganize} />);
+
+    expect(screen.getByRole("link", { name: /Saturday lake cleanup/ })).toHaveAttribute("href", "/events/e1");
+    expect(screen.getByText("Sat, Dec 5, 10:00 AM")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Organize another cleanup" }));
+    expect(onOrganize).toHaveBeenCalledOnce();
+  });
+
+  it("does not offer to organize a cleanup for a clean spot", () => {
+    render(<SpotDetails spot={makeSpot({ status: "clean" })} onClose={() => {}} onOrganize={() => {}} />);
+    expect(screen.queryByRole("button", { name: /Organize/ })).not.toBeInTheDocument();
+  });
 });

@@ -73,3 +73,45 @@ export function validateSpot(
   if (input.photoUrl && !ownPhoto) errors.photo = "Invalid photo. Please upload it again.";
   return errors;
 }
+
+export const MAX_VOLUNTEERS = 500;
+
+export function validateEvent(
+  input: {
+    title: string;
+    description: string;
+    startsAt: string | null; // ISO, null when the date/time could not be read
+    meetingPoint: string;
+    maxVolunteers: string;
+    supplies: string[];
+    donationUrl: string;
+  },
+  now: Date = new Date(),
+): FieldErrors {
+  const errors: FieldErrors = {};
+  if (input.title.length < 3 || input.title.length > 100) errors.title = "Title must be 3–100 characters.";
+  if (input.description.length > 1000) errors.description = "Description must be 1000 characters or less.";
+  if (!input.startsAt) errors.startsAt = "Choose a date and time.";
+  else if (new Date(input.startsAt) <= now) errors.startsAt = "Choose a date and time in the future.";
+  if (input.meetingPoint.length < 3 || input.meetingPoint.length > 200) {
+    errors.meetingPoint = "Meeting point must be 3–200 characters.";
+  }
+  if (input.maxVolunteers !== "") {
+    const n = Number(input.maxVolunteers);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_VOLUNTEERS) {
+      errors.maxVolunteers = `Max volunteers must be a whole number from 1 to ${MAX_VOLUNTEERS}, or empty for no limit.`;
+    }
+  }
+  if (input.supplies.length > 20 || input.supplies.some((s) => s.length > 50)) {
+    errors.supplies = "Up to 20 supplies, 50 characters each.";
+  }
+  if (input.donationUrl) {
+    let ok = false;
+    try {
+      const url = new URL(input.donationUrl);
+      ok = (url.protocol === "https:" || url.protocol === "http:") && input.donationUrl.length <= 300;
+    } catch {}
+    if (!ok) errors.donationUrl = "Enter a full link starting with https://";
+  }
+  return errors;
+}

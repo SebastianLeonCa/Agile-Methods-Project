@@ -1,12 +1,12 @@
 "use client";
 
-import { ChevronDown, LogOut, User } from "lucide-react";
+import { CalendarDays, ChevronDown, LogOut, User } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { logOut } from "@/app/auth/actions";
 import Avatar from "@/components/Avatar";
 
-/** Avatar button with a small dropdown: Profile, Log out. */
+/** Avatar button with a small dropdown: Profile, My events, Log out. */
 export default function AvatarMenu({ username, avatarUrl }: { username: string; avatarUrl: string | null }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -55,6 +55,14 @@ export default function AvatarMenu({ username, avatarUrl }: { username: string; 
             className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-surface"
           >
             <User className="size-4 text-muted" aria-hidden /> Profile
+          </Link>
+          <Link
+            href="/events#mine"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-surface"
+          >
+            <CalendarDays className="size-4 text-muted" aria-hidden /> My events
           </Link>
           <form action={logOut}>
             <button type="submit" role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-surface">

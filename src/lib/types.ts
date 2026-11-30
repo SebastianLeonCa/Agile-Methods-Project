@@ -37,4 +37,35 @@ export type Profile = {
 };
 
 /** A spot as loaded for the map: with the ids of users who confirmed it is still dirty. */
-export type MapSpot = Spot & { spot_confirmations: { user_id: string }[] };
+export type MapSpot = Spot & { spot_confirmations: { user_id: string }[]; events: SpotEvent[] };
+
+export const EVENT_STATUSES = ["scheduled", "cancelled", "completed"] as const;
+export type EventStatus = (typeof EVENT_STATUSES)[number];
+
+export type CleanupEvent = {
+  id: string;
+  spot_id: string;
+  organizer_id: string;
+  group_id: string | null;
+  title: string;
+  description: string | null;
+  starts_at: string;
+  meeting_point: string;
+  max_volunteers: number | null;
+  supplies: string[];
+  donation_url: string | null;
+  status: EventStatus;
+  bags_collected: number | null;
+  created_at: string;
+};
+
+export type PublicProfile = Pick<Profile, "username" | "avatar_url">;
+
+/** An event as listed on /events: with its spot and the ids of who is going. */
+export type EventListItem = CleanupEvent & {
+  spot: Pick<Spot, "id" | "title" | "lat" | "lng" | "address" | "before_photo_url" | "urgency" | "type">;
+  event_attendees: { user_id: string }[];
+};
+
+/** A spot's events as loaded for the map. */
+export type SpotEvent = Pick<CleanupEvent, "id" | "title" | "starts_at" | "status">;

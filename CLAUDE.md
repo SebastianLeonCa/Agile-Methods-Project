@@ -39,11 +39,14 @@ npm run dev                  # http://localhost:3000
 .github/workflows/ci.yml   CI: lint → typecheck → test → build → e2e
 supabase/migrations/       numbered SQL files (0001_spots.sql, ...), applied by hand in Supabase SQL Editor
 supabase/seed.sql          sample data
-src/app/                   routes (App Router): page.tsx = landing, map/ = the map, auth/, login/, signup/, profile/
+src/app/                   routes (App Router): page.tsx = landing, map/ = the map, events/, auth/, login/, signup/, profile/
 src/components/            UI components; ui.tsx = shared buttons, fields, cards, badges
 src/lib/map.ts             tile settings, pin HTML (`pinHtml`), Web Mercator `project()`
 src/lib/geocode.ts         Nominatim reverse geocoding (`reverseGeocode`) + `formatAddress()`
 src/app/map/actions.ts     server actions: `reportSpot`, `confirmSpot`
+src/app/events/            /events (near you + My events), new/ (?spot=), [id]/ (details, join), [id]/edit/
+src/app/events/actions.ts  server actions: create/update/cancel/join/leave event
+src/lib/events.ts          pure event helpers: `isEventFull`, `sortEventsByDistance`, Eastern-time date conversion
 src/proxy.ts               Next 16's renamed middleware: refreshes the Supabase session, guards protected pages
 src/lib/supabase/          client.ts (browser), server.ts (server), middleware.ts (session refresh, used by proxy.ts)
 src/lib/auth.ts            getCurrentProfile() for server components
@@ -86,6 +89,15 @@ Folders are created in the sprint that first needs them.
 - Report flow: "Report a spot" → tap map → draggable pin + `ReportSpotForm`; address from Nominatim (debounced 700ms,
   stops once the user edits it). Filters are pure (`filterSpots()` in `utils.ts`). Spots have no update policy yet
   (status changes come with events / after photos).
+- Events: created from the spot panel ("Organize a cleanup" → `/events/new?spot=<id>`). DB triggers (0004) keep
+  the spot "planned" while it has a scheduled event (back to "dirty" when all are cancelled), and block joining a
+  full / cancelled / started event; their error names are mapped to messages in `events/actions.ts`.
+  Event times are entered and shown in `EVENT_TIME_ZONE` (America/New_York) so server (UTC) and browser match.
+  `/map?spot=<id>` opens a spot's details.
+- Supabase embeds: `events` ↔ `profiles` has two paths (organizer_id and event_attendees), so name the FK:
+  `organizer:profiles!organizer_id(...)`.
+- E2E map tests click a seeded pin by title (`SEED_PIN`), not `.first()`: user-reported spots can sit under the
+  floating bar on a phone.
 - Local Node must be ≥ 22.22 for the jsdom unit tests (CI uses the latest Node 22).
 - Free Supabase email sends only a few emails/hour: create test users in the dashboard with "Auto Confirm".
   The logged-in e2e test needs `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` (`.env.local` locally, GitHub secrets in CI).

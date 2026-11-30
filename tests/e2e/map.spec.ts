@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// A seeded spot (supabase/seed.sql) near the map center, so it is never under the floating bar on a phone,
+// whatever spots people have reported since.
+const SEED_PIN = '.spot-pin[title="Overflowing bins at Forbes & Craig"]';
+
 test("map shows pins, legend and attribution, and opens details for a clicked pin", async ({ page }) => {
   await page.goto("/map");
 
@@ -7,7 +11,7 @@ test("map shows pins, legend and attribution, and opens details for a clicked pi
   await expect(page.locator(".leaflet-control-attribution")).toContainText("OpenStreetMap contributors");
   await expect(page.getByRole("group", { name: "Map legend" })).toBeVisible();
 
-  const pin = page.locator(".spot-pin").first();
+  const pin = page.locator(SEED_PIN);
   await expect(pin).toBeVisible();
   const title = await pin.getAttribute("title");
   expect(title).toBeTruthy();
@@ -51,7 +55,7 @@ test("going back and forth between pages keeps the map working", async ({ page }
     await expect(page.locator(".spot-pin").first()).toBeVisible();
   }
 
-  await page.locator(".spot-pin").first().click();
+  await page.locator(SEED_PIN).click();
   await expect(page.getByRole("complementary", { name: "Spot details" })).toBeVisible();
   await expect(page.getByText("couldn’t load")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -94,7 +98,7 @@ test("visitors get a login prompt when they confirm a spot is still dirty", asyn
   await page.getByRole("group", { name: "Filter spots" }).getByRole("button", { name: "Needs cleanup" }).click();
   await page.keyboard.press("Escape");
 
-  await page.locator(".spot-pin").first().click();
+  await page.locator(SEED_PIN).click();
   const details = page.getByRole("complementary", { name: "Spot details" });
   await details.getByRole("button", { name: "Confirm still dirty" }).click();
   await expect(page.getByRole("dialog", { name: "Log in to confirm a spot" })).toBeVisible();

@@ -27,7 +27,7 @@ const MOBILE_SHEET = 0.6; // fraction of the map height
 function pinIcon(spot: Spot, selected: boolean) {
   return L.divIcon({
     className: selected ? "spot-pin spot-pin-selected" : "spot-pin",
-    html: pinHtml(pinVariant(spot)),
+    html: pinHtml(pinVariant(spot), spot.dangerous_waste && spot.status !== "clean"),
     iconSize: [30, 30],
     iconAnchor: [15, 15],
   });

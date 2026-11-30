@@ -27,6 +27,11 @@ export function project(lat: number, lng: number, zoom: number) {
 const CHECK_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-export function pinHtml(variant: string): string {
-  return `<div class="pin pin-${variant}">${variant === "clean" ? CHECK_SVG : ""}</div>`;
+// Inline lucide "triangle-alert" for spots with dangerous waste, shown as a small badge on the pin.
+const ALERT_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+
+export function pinHtml(variant: string, dangerous = false): string {
+  const badge = dangerous ? `<span class="pin-danger" title="Dangerous waste">${ALERT_SVG}</span>` : "";
+  return `<div class="pin pin-${variant}">${variant === "clean" ? CHECK_SVG : ""}${badge}</div>`;
 }

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, useTransition } from "react";
 import { confirmSpot } from "@/app/map/actions";
+import { flagDangerousWaste } from "@/app/safety/actions";
 import AuthPromptModal from "@/components/AuthPromptModal";
 import type { LatLng } from "@/components/LocationPicker";
 import ReportSpotForm from "@/components/ReportSpotForm";
@@ -42,6 +43,7 @@ export default function SpotExplorer({ spots, userId, initialSpotId = null }: Pr
   const [authPrompt, setAuthPrompt] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [confirming, startConfirm] = useTransition();
+  const [flagging, startFlag] = useTransition();
 
   const visible = useMemo(() => filterSpots(spots, filters), [spots, filters]);
   // Looked up by id so it picks up fresh data (e.g. a new confirmation) after the server refreshes the page.
@@ -92,6 +94,14 @@ export default function SpotExplorer({ spots, userId, initialSpotId = null }: Pr
   function onOrganize(spotId: string) {
     if (!userId) return setAuthPrompt("organize a cleanup");
     router.push(`/events/new?spot=${spotId}`);
+  }
+
+  function onFlagDangerous(spotId: string) {
+    if (!userId) return setAuthPrompt("flag dangerous waste");
+    startFlag(async () => {
+      const { message } = await flagDangerousWaste(spotId);
+      setToast(message ?? "Thanks. The spot now shows a dangerous waste warning.");
+    });
   }
 
   function onConfirm(spotId: string) {
@@ -167,6 +177,9 @@ export default function SpotExplorer({ spots, userId, initialSpotId = null }: Pr
           }}
           events={selected.events}
           onOrganize={() => onOrganize(selected.id)}
+          onFlagDangerous={() => onFlagDangerous(selected.id)}
+          flagPending={flagging}
+          userId={userId}
         />
       )}
       {report?.pin && userId && (

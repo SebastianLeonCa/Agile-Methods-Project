@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { type FieldErrors, validateSpot } from "@/lib/validation";
 
-export type ReportValues = { title: string; description: string; type: string; urgency: string };
+export type ReportValues = { title: string; description: string; type: string; urgency: string; dangerousWaste: boolean };
 export type ReportState = { errors?: FieldErrors; message?: string; spotId?: string; values?: ReportValues };
 
 function toNumber(value: FormDataEntryValue | null): number | null {
@@ -30,7 +30,8 @@ export async function reportSpot(_prev: ReportState, formData: FormData): Promis
     photoUrl: text("photoUrl"),
   };
   const photoFolder = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/spot-photos/${userId}/`;
-  const values = { title: input.title, description: input.description, type: input.type, urgency: input.urgency };
+  const dangerousWaste = formData.get("dangerousWaste") === "on";
+  const values = { title: input.title, description: input.description, type: input.type, urgency: input.urgency, dangerousWaste };
   const errors = validateSpot(input, photoFolder);
   if (Object.keys(errors).length > 0) return { errors, values };
 
@@ -46,6 +47,7 @@ export async function reportSpot(_prev: ReportState, formData: FormData): Promis
       lng: input.lng,
       address: input.address || null,
       before_photo_url: input.photoUrl || null,
+      dangerous_waste: dangerousWaste,
     })
     .select("id")
     .single();

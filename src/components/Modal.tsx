@@ -2,10 +2,15 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 
 type Props = { title: string; icon?: React.ReactNode; onClose: () => void; children: React.ReactNode };
 
-/** Centered dialog on desktop, bottom sheet on mobile. Closes on Escape and on backdrop click. */
+/**
+ * Centered dialog on desktop, bottom sheet on mobile. Closes on Escape and on backdrop click.
+ * Rendered into <body> so it covers the header even when opened from a panel with its own z-index.
+ * Only opened after a click, so `document` always exists.
+ */
 export default function Modal({ title, icon, onClose, children }: Props) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -13,12 +18,17 @@ export default function Modal({ title, icon, onClose, children }: Props) {
   useEffect(() => {
     // Focus the first control so keyboard users land inside the dialog.
     ref.current?.querySelector<HTMLElement>("input, button:not([aria-label='Close']), a, textarea")?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Capture phase + stopPropagation: Escape closes only the dialog, not the map panel behind it.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       className="animate-fade-in fixed inset-0 z-[1200] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
@@ -49,6 +59,7 @@ export default function Modal({ title, icon, onClose, children }: Props) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

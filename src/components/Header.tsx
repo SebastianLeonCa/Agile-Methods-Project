@@ -1,8 +1,11 @@
-import { Map as MapIcon } from "lucide-react";
+import { CalendarDays, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import Logo from "@/components/Logo";
 import UserMenu from "@/components/UserMenu";
+
+const navLinkClass =
+  "inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-muted transition-colors duration-150 hover:bg-surface hover:text-ink";
 
 export default function Header() {
   return (
@@ -12,13 +15,14 @@ export default function Header() {
           <Link href="/" aria-label="CleanUp Map home" className="rounded-xl">
             <Logo />
           </Link>
-          <nav aria-label="Main">
-            <Link
-              href="/map"
-              className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-medium text-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
-            >
+          <nav aria-label="Main" className="flex items-center gap-1">
+            <Link href="/map" className={navLinkClass}>
               <MapIcon className="size-4" aria-hidden />
               <span className="sr-only sm:not-sr-only">Map</span>
+            </Link>
+            <Link href="/events" className={navLinkClass}>
+              <CalendarDays className="size-4" aria-hidden />
+              <span className="sr-only sm:not-sr-only">Events</span>
             </Link>
           </nav>
         </div>

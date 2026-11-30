@@ -1,9 +1,11 @@
 "use client";
 
-import { Calendar, CircleCheck, Flag, MapPin, X } from "lucide-react";
+import { Calendar, CalendarClock, CalendarPlus, ChevronRight, CircleCheck, Flag, MapPin, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
-import { Badge, secondaryButtonClass } from "@/components/ui";
-import type { Spot, SpotStatus, Urgency } from "@/lib/types";
+import { Badge, buttonClass, secondaryButtonClass } from "@/components/ui";
+import { formatEventDate } from "@/lib/events";
+import type { Spot, SpotEvent, SpotStatus, Urgency } from "@/lib/types";
 import { cn, formatDate, STATUS_LABEL, TYPE_LABEL, URGENCY_LABEL } from "@/lib/utils";
 
 const URGENCY_BADGE: Record<Urgency, { dot: string; badge: string }> = {
@@ -33,10 +35,14 @@ type Props = {
   onClose: () => void;
   /** "Still dirty?" section; not shown for clean spots. */
   confirmations?: Confirmations;
+  /** The spot's upcoming scheduled cleanups. */
+  events?: SpotEvent[];
+  /** "Organize a cleanup"; not shown for clean spots. */
+  onOrganize?: () => void;
 };
 
 /** Floating card on desktop (slides in from the right), bottom sheet with a drag handle on mobile. */
-export default function SpotDetails({ spot, onClose, confirmations }: Props) {
+export default function SpotDetails({ spot, onClose, confirmations, events = [], onOrganize }: Props) {
   const [drag, setDrag] = useState<{ startY: number; dy: number } | null>(null);
 
   const handlers = {
@@ -116,9 +122,41 @@ export default function SpotDetails({ spot, onClose, confirmations }: Props) {
           </div>
         </dl>
 
+        {spot.status !== "clean" && (events.length > 0 || onOrganize) && <Cleanups events={events} onOrganize={onOrganize} />}
         {confirmations && spot.status !== "clean" && <StillDirty {...confirmations} />}
       </div>
     </aside>
+  );
+}
+
+function Cleanups({ events, onOrganize }: { events: SpotEvent[]; onOrganize?: () => void }) {
+  return (
+    <section aria-label="Cleanups" className="mt-4 space-y-2">
+      {events.map((e) => (
+        <Link
+          key={e.id}
+          href={`/events/${e.id}`}
+          className="flex items-center gap-3 rounded-xl border border-brand/30 bg-brand-soft p-3 text-sm transition-colors duration-150 hover:border-brand"
+        >
+          <CalendarClock className="size-5 shrink-0 text-brand" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold text-ink">{e.title}</span>
+            <span className="block text-green-900">{formatEventDate(e.starts_at)}</span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-brand" aria-label="View event" />
+        </Link>
+      ))}
+      {onOrganize && (
+        <button
+          type="button"
+          onClick={onOrganize}
+          className={cn(events.length > 0 ? secondaryButtonClass : buttonClass, "w-full")}
+        >
+          <CalendarPlus className="size-4" aria-hidden />
+          {events.length > 0 ? "Organize another cleanup" : "Organize a cleanup"}
+        </button>
+      )}
+    </section>
   );
 }
 

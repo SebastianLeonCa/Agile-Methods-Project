@@ -33,19 +33,28 @@ export default function NotificationBell({ userId }: { userId: string }) {
       .limit(LIMIT)
       .then(({ data }) => data && setItems(data as AppNotification[]));
 
-    const channel = supabase
-      .channel(`notifications-${userId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        (payload) => {
-          const n = payload.new as AppNotification;
-          setItems((current) => (current.some((c) => c.id === n.id) ? current : [n, ...current].slice(0, LIMIT)));
-        },
-      )
-      .subscribe();
+    // Notifications are private (RLS), so Realtime must know who we are before we subscribe:
+    // otherwise the channel connects as anonymous and never receives our rows.
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (cancelled || !data.session) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      channel = supabase
+        .channel(`notifications-${userId}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+          (payload) => {
+            const n = payload.new as AppNotification;
+            setItems((current) => (current.some((c) => c.id === n.id) ? current : [n, ...current].slice(0, LIMIT)));
+          },
+        )
+        .subscribe();
+    });
     return () => {
-      supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
     };
   }, [userId]);
 
@@ -54,7 +63,12 @@ export default function NotificationBell({ userId }: { userId: string }) {
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // Escape closes only the list, not the map panel behind it (that listener is on window).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+    };
     document.addEventListener("mousedown", onClick);
     document.addEventListener("keydown", onKey);
     return () => {

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import EventForm from "@/components/EventForm";
 import { Card } from "@/components/ui";
 import { isoToLocalInput } from "@/lib/events";
+import { getMyGroups } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { CleanupEvent } from "@/lib/types";
 
@@ -28,9 +29,14 @@ async function EditEventLoader({ params }: Pick<PageProps<"/events/[id]/edit">, 
   const userId = auth?.claims?.sub;
   if (!userId) redirect(`/login?next=/events/${id}/edit`);
 
-  const { data } = await supabase.from("events").select("*").eq("id", id).maybeSingle();
+  const [{ data }, groups] = await Promise.all([
+    supabase.from("events").select("*, group:groups(id, name)").eq("id", id).maybeSingle(),
+    getMyGroups(userId),
+  ]);
   if (!data) notFound();
-  const event = data as CleanupEvent;
+  const event = data as CleanupEvent & { group: { id: string; name: string } | null };
+  // Keep the event's group selectable even if the organizer has left it, so saving doesn't drop it.
+  if (event.group && !groups.some((g) => g.id === event.group!.id)) groups.push(event.group);
 
   if (event.organizer_id !== userId || event.status !== "scheduled") {
     return (
@@ -53,6 +59,7 @@ async function EditEventLoader({ params }: Pick<PageProps<"/events/[id]/edit">, 
       eventId={event.id}
       originalStartsAt={event.starts_at}
       cancelHref={`/events/${event.id}`}
+      groups={groups}
       initial={{
         title: event.title,
         description: event.description ?? "",
@@ -61,6 +68,7 @@ async function EditEventLoader({ params }: Pick<PageProps<"/events/[id]/edit">, 
         maxVolunteers: event.max_volunteers?.toString() ?? "",
         supplies: event.supplies,
         donationUrl: event.donation_url ?? "",
+        groupId: event.group_id ?? "",
       }}
     />
   );

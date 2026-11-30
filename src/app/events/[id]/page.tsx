@@ -1,4 +1,4 @@
-import { CalendarClock, ExternalLink, HandHeart, MapPin, Package, Sparkles, Users } from "lucide-react";
+import { CalendarClock, ExternalLink, HandHeart, MapPin, Package, Sparkles, Users, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import Avatar from "@/components/Avatar";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import EventActions from "@/components/EventActions";
+import EventChat, { type ChatMessage } from "@/components/EventChat";
 import EventResultsForm from "@/components/EventResultsForm";
 import ShareButton from "@/components/ShareButton";
 import { Badge } from "@/components/ui";
@@ -19,6 +20,7 @@ export const metadata: Metadata = { title: "Cleanup event · CleanUp Map" };
 type EventPageData = CleanupEvent & {
   spot: Pick<Spot, "id" | "title" | "address" | "before_photo_url" | "after_photo_url">;
   organizer: PublicProfile | null;
+  group: { id: string; name: string } | null;
   event_attendees: { user_id: string; profile: PublicProfile | null }[];
 };
 
@@ -35,16 +37,22 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
 async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data, error }, { data: auth }] = await Promise.all([
+  const [{ data, error }, { data: auth }, { data: comments }] = await Promise.all([
     supabase
       .from("events")
       .select(
-        "*, spot:spots(id, title, address, before_photo_url, after_photo_url), organizer:profiles!organizer_id(username, avatar_url), event_attendees(user_id, profile:profiles(username, avatar_url))",
+        "*, spot:spots(id, title, address, before_photo_url, after_photo_url), organizer:profiles!organizer_id(username, avatar_url), group:groups(id, name), event_attendees(user_id, profile:profiles(username, avatar_url))",
       )
       .eq("id", id)
       .order("joined_at", { referencedTable: "event_attendees" })
       .maybeSingle(),
     supabase.auth.getClaims(),
+    supabase
+      .from("event_comments")
+      .select("*, profile:profiles(username, avatar_url)")
+      .eq("event_id", id)
+      .order("created_at")
+      .limit(200),
   ]);
   if (error || !data) notFound();
 
@@ -86,7 +94,16 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
         {event.status === "scheduled" && past && <Banner tone="slate">This event has already started.</Banner>}
 
         <header className="space-y-3">
-          <Badge className="bg-brand-soft text-green-800">Cleanup event</Badge>
+          <div className="flex flex-wrap gap-2">
+            <Badge className="bg-brand-soft text-green-800">Cleanup event</Badge>
+            {event.group && (
+              <Link href={`/groups/${event.group.id}`} className="rounded-full">
+                <Badge className="bg-surface text-ink hover:bg-slate-100">
+                  <UsersRound className="size-3.5 text-brand" aria-hidden /> {event.group.name}
+                </Badge>
+              </Link>
+            )}
+          </div>
           <h2 className="text-2xl leading-tight font-bold tracking-tight">{event.title}</h2>
           {event.organizer && (
             <p className="flex items-center gap-2 text-sm text-muted">
@@ -175,6 +192,8 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
             </ul>
           )}
         </section>
+
+        <EventChat eventId={event.id} userId={userId} initial={(comments ?? []) as ChatMessage[]} />
       </div>
     </article>
   );

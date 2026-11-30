@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import EventForm from "@/components/EventForm";
 import { Card } from "@/components/ui";
+import { getMyGroups } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Spot } from "@/lib/types";
+import { isUuid } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Organize a cleanup · CleanUp Map" };
 
@@ -26,17 +28,21 @@ export default function NewEventPage({ searchParams }: PageProps<"/events/new">)
 }
 
 async function NewEventLoader({ searchParams }: Pick<PageProps<"/events/new">, "searchParams">) {
-  const { spot: spotParam } = await searchParams;
+  const { spot: spotParam, group: groupParam } = await searchParams;
   const spotId = typeof spotParam === "string" ? spotParam : "";
 
   // src/proxy.ts already redirects logged-out users; this is a second guard.
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims?.sub) redirect(`/login?next=${encodeURIComponent(`/events/new?spot=${spotId}`)}`);
+  const userId = auth?.claims?.sub;
+  if (!userId) redirect(`/login?next=${encodeURIComponent(`/events/new?spot=${spotId}`)}`);
 
-  const { data } = spotId
-    ? await supabase.from("spots").select("id, title, address, status").eq("id", spotId).maybeSingle()
-    : { data: null };
+  const [{ data }, groups] = await Promise.all([
+    isUuid(spotId)
+      ? supabase.from("spots").select("id, title, address, status").eq("id", spotId).maybeSingle()
+      : Promise.resolve({ data: null }),
+    getMyGroups(userId),
+  ]);
   const spot = data as Pick<Spot, "id" | "title" | "address" | "status"> | null;
 
   if (!spot || spot.status === "clean") {
@@ -63,6 +69,7 @@ async function NewEventLoader({ searchParams }: Pick<PageProps<"/events/new">, "
         mode="create"
         spotId={spot.id}
         cancelHref="/map"
+        groups={groups}
         initial={{
           title: `Cleanup: ${spot.title}`.slice(0, 100),
           description: "",
@@ -71,6 +78,7 @@ async function NewEventLoader({ searchParams }: Pick<PageProps<"/events/new">, "
           maxVolunteers: "",
           supplies: ["Trash bags", "Gloves"],
           donationUrl: "",
+          groupId: groups.some((g) => g.id === groupParam) ? String(groupParam) : "",
         }}
       />
     </div>

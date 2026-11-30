@@ -8,9 +8,14 @@ import { Alert, buttonClass, chipClass, Field, inputClass, secondaryButtonClass 
 import { COMMON_SUPPLIES } from "@/lib/events";
 import { MAX_VOLUNTEERS } from "@/lib/validation";
 
-type Props =
-  | { mode: "create"; spotId: string; initial: EventFormValues; cancelHref: string }
-  | { mode: "edit"; eventId: string; originalStartsAt: string; initial: EventFormValues; cancelHref: string };
+type Shared = {
+  initial: EventFormValues;
+  cancelHref: string;
+  /** Groups the user is in, for "group cleanup". */
+  groups: { id: string; name: string }[];
+};
+type Props = Shared &
+  ({ mode: "create"; spotId: string } | { mode: "edit"; eventId: string; originalStartsAt: string });
 
 /** Create or edit a cleanup event. Dates are in the community's time zone (see EVENT_TIME_ZONE). */
 export default function EventForm(props: Props) {
@@ -63,6 +68,19 @@ export default function EventForm(props: Props) {
           />
         </Field>
       </div>
+
+      {props.groups.length > 0 && (
+        <Field label="Group (optional)" name="groupId" hint="Make it a group cleanup: it shows on the group's page.">
+          <select id="groupId" name="groupId" defaultValue={values.groupId} className={inputClass}>
+            <option value="">No group</option>
+            {props.groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
 
       <Field label="Meeting point" name="meetingPoint" error={errors.meetingPoint} hint="Where volunteers should meet, e.g. the park entrance">
         <input

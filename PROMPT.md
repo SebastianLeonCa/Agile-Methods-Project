@@ -401,7 +401,7 @@ Steps:
   **their upcoming events** (My Events).
 - Tests: unit test for the "is event full" and distance-sorting logic; e2e create + join.
 
-### Sprint 5 — Before & After + My Impact
+### Sprint 5 — Before & After + My Impact ✅ done
 - **Organizers can post event results:** upload "after" photo, log bags collected, mark spot as clean
   (spot status → "clean", pin turns ✅, event → "completed").
 - **Users can compare before & after** with a drag slider on the spot details.

@@ -36,7 +36,7 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
     supabase
       .from("events")
       .select(
-        "*, spot:spots(id, title, address, before_photo_url), organizer:profiles(username, avatar_url), event_attendees(user_id, profile:profiles(username, avatar_url))",
+        "*, spot:spots(id, title, address, before_photo_url), organizer:profiles!organizer_id(username, avatar_url), event_attendees(user_id, profile:profiles(username, avatar_url))",
       )
       .eq("id", id)
       .order("joined_at", { referencedTable: "event_attendees" })

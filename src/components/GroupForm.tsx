@@ -13,6 +13,9 @@ export default function GroupForm(props: Props) {
     {},
   );
   const errors = state.errors ?? {};
+  // Ids are unique per mode: Next keeps the visited "new" page alive (hidden) next to the "edit" page,
+  // and a shared id would point the labels at the hidden form's fields.
+  const id = (field: string) => `${props.mode}-${field}`;
   const values = state.values ?? props.initial;
 
   return (
@@ -20,12 +23,12 @@ export default function GroupForm(props: Props) {
       {state.message && <Alert kind="error">{state.message}</Alert>}
       {props.mode === "edit" && <input type="hidden" name="groupId" value={props.groupId} />}
 
-      <Field label="Group name" name="name" error={errors.name} hint="e.g. Oakland Neighbors, CMU Green Team">
-        <input id="name" name="name" defaultValue={values.name} maxLength={60} aria-invalid={!!errors.name} className={inputClass} />
+      <Field label="Group name" name={id("name")} error={errors.name} hint="e.g. Oakland Neighbors, CMU Green Team">
+        <input id={id("name")} name="name" defaultValue={values.name} maxLength={60} aria-invalid={!!errors.name} className={inputClass} />
       </Field>
-      <Field label="Description (optional)" name="description" error={errors.description}>
+      <Field label="Description (optional)" name={id("description")} error={errors.description}>
         <textarea
-          id="description"
+          id={id("description")}
           name="description"
           defaultValue={values.description}
           rows={4}

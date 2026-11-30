@@ -8,9 +8,14 @@ import { Alert, buttonClass, chipClass, Field, inputClass, secondaryButtonClass 
 import { COMMON_SUPPLIES } from "@/lib/events";
 import { MAX_VOLUNTEERS } from "@/lib/validation";
 
-type Props =
-  | { mode: "create"; spotId: string; initial: EventFormValues; cancelHref: string }
-  | { mode: "edit"; eventId: string; originalStartsAt: string; initial: EventFormValues; cancelHref: string };
+type Shared = {
+  initial: EventFormValues;
+  cancelHref: string;
+  /** Groups the user is in, for "group cleanup". */
+  groups: { id: string; name: string }[];
+};
+type Props = Shared &
+  ({ mode: "create"; spotId: string } | { mode: "edit"; eventId: string; originalStartsAt: string });
 
 /** Create or edit a cleanup event. Dates are in the community's time zone (see EVENT_TIME_ZONE). */
 export default function EventForm(props: Props) {
@@ -19,6 +24,9 @@ export default function EventForm(props: Props) {
     {},
   );
   const errors = state.errors ?? {};
+  // Ids are unique per mode: Next keeps the visited "new" page alive (hidden) next to the "edit" page,
+  // and a shared id would point the labels at the hidden form's fields.
+  const id = (field: string) => `${props.mode}-${field}`;
   const values = state.values ?? props.initial;
   const otherSupplies = values.supplies.filter((s) => !COMMON_SUPPLIES.includes(s)).join(", ");
 
@@ -34,14 +42,14 @@ export default function EventForm(props: Props) {
         </>
       )}
 
-      <Field label="Title" name="title" error={errors.title}>
-        <input id="title" name="title" defaultValue={values.title} maxLength={100} aria-invalid={!!errors.title} className={inputClass} />
+      <Field label="Title" name={id("title")} error={errors.title}>
+        <input id={id("title")} name="title" defaultValue={values.title} maxLength={100} aria-invalid={!!errors.title} className={inputClass} />
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Date and time" name="startsAt" error={errors.startsAt} hint="Pittsburgh time (ET)">
+        <Field label="Date and time" name={id("startsAt")} error={errors.startsAt} hint="Pittsburgh time (ET)">
           <input
-            id="startsAt"
+            id={id("startsAt")}
             name="startsAt"
             type="datetime-local"
             defaultValue={values.startsAt}
@@ -49,9 +57,9 @@ export default function EventForm(props: Props) {
             className={inputClass}
           />
         </Field>
-        <Field label="Max volunteers (optional)" name="maxVolunteers" error={errors.maxVolunteers} hint="Leave empty for no limit">
+        <Field label="Max volunteers (optional)" name={id("maxVolunteers")} error={errors.maxVolunteers} hint="Leave empty for no limit">
           <input
-            id="maxVolunteers"
+            id={id("maxVolunteers")}
             name="maxVolunteers"
             type="number"
             inputMode="numeric"
@@ -64,9 +72,22 @@ export default function EventForm(props: Props) {
         </Field>
       </div>
 
-      <Field label="Meeting point" name="meetingPoint" error={errors.meetingPoint} hint="Where volunteers should meet, e.g. the park entrance">
+      {props.groups.length > 0 && (
+        <Field label="Group (optional)" name={id("groupId")} hint="Make it a group cleanup: it shows on the group's page.">
+          <select id={id("groupId")} name="groupId" defaultValue={values.groupId} className={inputClass}>
+            <option value="">No group</option>
+            {props.groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+
+      <Field label="Meeting point" name={id("meetingPoint")} error={errors.meetingPoint} hint="Where volunteers should meet, e.g. the park entrance">
         <input
-          id="meetingPoint"
+          id={id("meetingPoint")}
           name="meetingPoint"
           defaultValue={values.meetingPoint}
           maxLength={200}
@@ -86,11 +107,11 @@ export default function EventForm(props: Props) {
             </label>
           ))}
         </div>
-        <label htmlFor="otherSupplies" className="sr-only">
+        <label htmlFor={id("otherSupplies")} className="sr-only">
           Other supplies
         </label>
         <input
-          id="otherSupplies"
+          id={id("otherSupplies")}
           name="otherSupplies"
           defaultValue={otherSupplies}
           placeholder="Other supplies, separated by commas"
@@ -100,8 +121,8 @@ export default function EventForm(props: Props) {
         {errors.supplies && <p className="text-sm text-red-700">{errors.supplies}</p>}
       </fieldset>
 
-      <Field label="Description (optional)" name="description" error={errors.description}>
-        <textarea id="description" name="description" defaultValue={values.description} rows={3} maxLength={1000} className={inputClass} />
+      <Field label="Description (optional)" name={id("description")} error={errors.description}>
+        <textarea id={id("description")} name="description" defaultValue={values.description} rows={3} maxLength={1000} className={inputClass} />
       </Field>
 
       <Field
@@ -111,7 +132,7 @@ export default function EventForm(props: Props) {
         hint="A link to an external fundraiser for supplies. CleanUp Map never handles payments."
       >
         <input
-          id="donationUrl"
+          id={id("donationUrl")}
           name="donationUrl"
           type="url"
           defaultValue={values.donationUrl}

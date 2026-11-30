@@ -1,4 +1,4 @@
-import { CalendarDays, Map as MapIcon } from "lucide-react";
+import { CalendarDays, Map as MapIcon, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import Logo from "@/components/Logo";
@@ -23,6 +23,10 @@ export default function Header() {
             <Link href="/events" className={navLinkClass}>
               <CalendarDays className="size-4" aria-hidden />
               <span className="sr-only sm:not-sr-only">Events</span>
+            </Link>
+            <Link href="/groups" className={navLinkClass}>
+              <UsersRound className="size-4" aria-hidden />
+              <span className="sr-only sm:not-sr-only">Groups</span>
             </Link>
           </nav>
         </div>

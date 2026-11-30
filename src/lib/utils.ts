@@ -44,7 +44,7 @@ export function formatDate(iso: string): string {
 }
 
 /** Pages that need a logged-in user (checked in src/proxy.ts). */
-const PROTECTED_PATHS = ["/profile", "/dashboard", "/spots/new", "/events/new"];
+const PROTECTED_PATHS = ["/profile", "/dashboard", "/spots/new", "/events/new", "/groups/new", "/friends"];
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/")) || pathname.endsWith("/edit");
@@ -61,4 +61,11 @@ export function safeNextPath(next: string | null | undefined, fallback = HOME_AF
 
 export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Ids from the browser go into query filters: only accept real UUIDs. */
+export function isUuid(value: string): boolean {
+  return UUID_RE.test(value);
 }

@@ -32,7 +32,7 @@ describe("project", () => {
 
 describe("isProtectedPath", () => {
   it("protects account and create/edit pages", () => {
-    for (const path of ["/profile", "/dashboard", "/spots/new", "/events/new", "/events/123/edit"]) {
+    for (const path of ["/profile", "/dashboard", "/spots/new", "/events/new", "/events/123/edit", "/groups/new", "/groups/1/edit", "/friends"]) {
       expect(isProtectedPath(path)).toBe(true);
     }
   });

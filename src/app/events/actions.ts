@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { localInputToIso, parseSupplies } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/utils";
 import { type FieldErrors, validateEvent, validateResults } from "@/lib/validation";
 
 export type EventFormValues = {
@@ -14,6 +15,7 @@ export type EventFormValues = {
   maxVolunteers: string;
   supplies: string[];
   donationUrl: string;
+  groupId: string; // "" = not a group cleanup
 };
 export type EventFormState = { errors?: FieldErrors; message?: string; values?: EventFormValues };
 
@@ -23,6 +25,7 @@ const DB_MESSAGES: Record<string, string> = {
   event_not_open: "This event is no longer open.",
   event_full: "Sorry, this event is full.",
   max_below_attendees: "More people are already going than that limit.",
+  not_group_member: "You can only organize cleanups for groups you're in.",
 };
 
 function dbMessage(error: { message: string }, fallback: string): string {
@@ -45,6 +48,7 @@ function readEventForm(formData: FormData) {
     maxVolunteers: text("maxVolunteers"),
     supplies: parseSupplies(formData.getAll("supplies").map(String), text("otherSupplies")),
     donationUrl: text("donationUrl"),
+    groupId: isUuid(text("groupId")) ? text("groupId") : "",
   };
   const row = {
     title: values.title,
@@ -54,6 +58,7 @@ function readEventForm(formData: FormData) {
     max_volunteers: values.maxVolunteers === "" ? null : Number(values.maxVolunteers),
     supplies: values.supplies,
     donation_url: values.donationUrl || null,
+    group_id: values.groupId || null,
   };
   return { values, row };
 }

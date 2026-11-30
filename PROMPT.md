@@ -410,7 +410,7 @@ Steps:
   # spots cleaned, total bags; **earn badges** (First report, First cleanup, 5 cleanups, 10 cleanups)
   computed from those counts (no extra table needed).
 
-### Sprint 6 — Community
+### Sprint 6 — Community ✅ done
 - **Users can create, join, leave, edit and delete groups**; see group members; create group cleanup events.
 - **Users can add friends** (send / accept request).
 - **Users can comment on events** and use a **live event chat** (Supabase Realtime on `event_comments`).

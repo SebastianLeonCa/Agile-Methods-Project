@@ -69,3 +69,28 @@ export type EventListItem = CleanupEvent & {
 
 /** A spot's events as loaded for the map. */
 export type SpotEvent = Pick<CleanupEvent, "id" | "title" | "starts_at" | "status">;
+
+export type Group = {
+  id: string;
+  name: string;
+  description: string | null;
+  owner_id: string;
+  created_at: string;
+};
+
+export type GroupRole = "owner" | "member";
+
+export type Friendship = {
+  user_id: string;
+  friend_id: string;
+  status: "pending" | "accepted";
+  created_at: string;
+};
+
+export type EventComment = {
+  id: string;
+  event_id: string;
+  user_id: string;
+  body: string;
+  created_at: string;
+};

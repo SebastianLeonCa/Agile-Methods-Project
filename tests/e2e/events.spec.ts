@@ -71,15 +71,15 @@ test("test user can organize, join, edit and cancel a cleanup", async ({ page })
   await expect(page).toHaveURL(`/events/new?spot=${spotId}`);
 
   // Title and meeting point come from the spot; the date is required.
-  await expect(page.getByLabel("Title")).toHaveValue(`Cleanup: ${spotTitle}`);
-  await expect(page.getByLabel("Meeting point")).toHaveValue("Flagstaff Hill, Schenley Park, Pittsburgh, PA 15213");
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(`Cleanup: ${spotTitle}`);
+  await expect(page.getByRole("textbox", { name: "Meeting point" })).toHaveValue("Flagstaff Hill, Schenley Park, Pittsburgh, PA 15213");
   await page.getByRole("button", { name: "Create event" }).click();
   await expect(page.getByText("Choose a date and time.")).toBeVisible();
 
-  await page.getByLabel("Date and time").fill(nextWeek());
-  await page.getByLabel("Max volunteers (optional)").fill("1");
+  await page.getByRole("textbox", { name: "Date and time" }).fill(nextWeek());
+  await page.getByRole("spinbutton", { name: "Max volunteers (optional)" }).fill("1");
   await page.getByText("Grabbers", { exact: true }).click();
-  await page.getByLabel("Other supplies").fill("Buckets");
+  await page.getByRole("textbox", { name: "Other supplies" }).fill("Buckets");
   await page.getByRole("button", { name: "Create event" }).click();
 
   // The event page.
@@ -100,8 +100,8 @@ test("test user can organize, join, edit and cancel a cleanup", async ({ page })
 
   // Edit the title.
   await page.getByRole("link", { name: "Edit event" }).click();
-  await expect(page.getByLabel("Date and time")).toHaveValue(nextWeek());
-  await page.getByLabel("Title").fill(`Big cleanup ${spotTitle}`);
+  await expect(page.getByRole("textbox", { name: "Date and time" })).toHaveValue(nextWeek());
+  await page.getByRole("textbox", { name: "Title" }).fill(`Big cleanup ${spotTitle}`);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("heading", { name: `Big cleanup ${spotTitle}` })).toBeVisible();
 

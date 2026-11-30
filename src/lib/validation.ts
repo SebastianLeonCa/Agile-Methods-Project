@@ -130,3 +130,19 @@ export function validateResults(input: { bags: string; photoUrl: string }, photo
   }
   return errors;
 }
+
+export function validateGroup(input: { name: string; description: string }): FieldErrors {
+  const errors: FieldErrors = {};
+  if (input.name.length < 3 || input.name.length > 60) errors.name = "Name must be 3–60 characters.";
+  if (input.description.length > 500) errors.description = "Description must be 500 characters or less.";
+  return errors;
+}
+
+export const MAX_COMMENT = 1000;
+
+/** Error message for a chat message, or undefined when it can be sent. */
+export function validateComment(body: string): string | undefined {
+  const text = body.trim();
+  if (!text) return "Write a message first.";
+  if (text.length > MAX_COMMENT) return `Messages can be up to ${MAX_COMMENT} characters.`;
+}

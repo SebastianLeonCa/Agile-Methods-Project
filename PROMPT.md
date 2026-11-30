@@ -392,7 +392,7 @@ Steps:
 - Tests: form validation unit tests; e2e report flow with a test user (credentials from `.env.local`,
   e.g. `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD`, which I create manually in Supabase).
 
-### Sprint 4 — Cleanup Events
+### Sprint 4 — Cleanup Events ✅ done
 - **Users can create an event** from a spot's details panel: title, date/time, meeting point,
   max volunteers, supplies list (bags, gloves...), optional donation link. Spot status becomes "planned".
 - **Users can join an event** with an "I'm going" button (blocked when full) and **see who's attending**.

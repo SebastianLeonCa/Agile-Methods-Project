@@ -39,7 +39,7 @@ npm run dev                  # http://localhost:3000
 .github/workflows/ci.yml   CI: lint → typecheck → test → build → e2e
 supabase/migrations/       numbered SQL files (0001_spots.sql, ...), applied by hand in Supabase SQL Editor
 supabase/seed.sql          sample data
-src/app/                   routes (App Router): page.tsx = landing, map/ = the map, events/, dashboard/ (My impact), auth/, login/, signup/, profile/
+src/app/                   routes (App Router): page.tsx = landing, map/ = the map, events/, dashboard/ (My impact), groups/, friends/, auth/, login/, signup/, profile/
 src/components/            UI components; ui.tsx = shared buttons, fields, cards, badges
 src/lib/map.ts             tile settings, pin HTML (`pinHtml`), Web Mercator `project()`
 src/lib/geocode.ts         Nominatim reverse geocoding (`reverseGeocode`) + `formatAddress()`
@@ -47,6 +47,7 @@ src/app/map/actions.ts     server actions: `reportSpot`, `confirmSpot`
 src/app/events/            /events (near you + My events), new/ (?spot=), [id]/ (details, join), [id]/edit/
 src/app/events/actions.ts  server actions: create/update/cancel/join/leave event, `postResults`
 src/lib/events.ts          pure event helpers: `isEventFull`, `sortEventsByDistance`, Eastern-time date conversion
+src/lib/community.ts       pure helpers: `friendState`, `groupFriendships`, `mergeComment` (chat), `timeAgo`
 src/lib/impact.ts          pure `computeImpact()` / `computeBadges()` for the dashboard (no badges table)
 src/proxy.ts               Next 16's renamed middleware: refreshes the Supabase session, guards protected pages
 src/lib/supabase/          client.ts (browser), server.ts (server), middleware.ts (session refresh, used by proxy.ts)
@@ -73,6 +74,8 @@ Folders are created in the sprint that first needs them.
 - Next keeps up to 3 visited pages alive (hidden, via React `<Activity>`) and restores their state:
   - Leaflet maps must render only while shown: wrap with `useShownOnly()` (otherwise "Map container is being reused").
   - Reset transient UI (dialogs, dropdowns, toasts) in a `useLayoutEffect` cleanup (see `SpotExplorer`, `AvatarMenu`).
+  - Hidden pages stay in the DOM: forms used on both a "new" and an "edit" page need ids unique per mode
+    (see `EventForm`, `GroupForm`), and e2e tests should use `getByRole` (skips hidden elements), not `getByLabel`/`getByText`.
 - Panels and bottom sheets use `overflow-clip`, not `overflow-hidden`: the browser scrolls hidden-overflow boxes
   when it brings a focused field into view, which pushed the mobile report form's header off screen.
 - Map: `LitterMap` is loaded via `next/dynamic` with `ssr: false` from a client component (`SpotExplorer`).
@@ -99,6 +102,11 @@ Folders are created in the sprint that first needs them.
   event completed and the spot clean in one step. Organizers can post results any time (demo-friendly).
   Clean spots show `BeforeAfterSlider` and `ShareButton` (Web Share API, falls back to copying the link).
 - Dashboard: a cleanup counts when the user organized or joined a completed event; each event counts once.
+- Community (0006): group owners are added as members by a trigger and can't leave (they delete the group);
+  group cleanups need membership (insert policy + trigger when the group changes). Friendships: one row per pair
+  (`user_id` asked `friend_id`), visible only to the two. `EventChat` subscribes to `event_comments` via Realtime
+  (inserts filtered by event; deletes unfiltered) and dedupes with `mergeComment`.
+- Ids from the browser that go into PostgREST filters (`.or(...)`) are checked with `isUuid()`.
 - Supabase embeds: `events` ↔ `profiles` has two paths (organizer_id and event_attendees), so name the FK:
   `organizer:profiles!organizer_id(...)`.
 - Stop local servers by port (`lsof -ti tcp:<port> | xargs kill`): killing `next start` leaves `next-server` running
@@ -108,6 +116,7 @@ Folders are created in the sprint that first needs them.
 - Local Node must be ≥ 22.22 for the jsdom unit tests (CI uses the latest Node 22).
 - Free Supabase email sends only a few emails/hour: create test users in the dashboard with "Auto Confirm".
   The logged-in e2e test needs `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` (`.env.local` locally, GitHub secrets in CI).
+  Friends and "non-owner" e2e tests also need a second user: `E2E_TEST_EMAIL_2` / `E2E_TEST_PASSWORD_2` (skipped without).
 - Mobile first: everything must work at 375px wide and on desktop.
 - Simple, readable code; few files, few libraries.
 - Definition of Done: works on the Vercel URL; lint, typecheck, test, build pass; has a test; CI green.

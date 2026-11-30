@@ -94,6 +94,7 @@ test("test user can organize, join, edit and cancel a cleanup", async ({ page })
 
   // Join: the only place is taken.
   await page.getByRole("button", { name: "I'm going" }).click();
+  await page.getByRole("dialog", { name: "Before you go: stay safe" }).getByRole("button", { name: "Got it, I'm going" }).click();
   await expect(page.getByText("You’re going")).toBeVisible();
   await expect(page.getByText("1 / 1 going")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Who’s going (1)" })).toBeVisible();

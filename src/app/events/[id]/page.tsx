@@ -1,10 +1,13 @@
-import { CalendarClock, ExternalLink, HandHeart, MapPin, Package, Users } from "lucide-react";
+import { CalendarClock, ExternalLink, HandHeart, MapPin, Package, Sparkles, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Avatar from "@/components/Avatar";
+import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import EventActions from "@/components/EventActions";
+import EventResultsForm from "@/components/EventResultsForm";
+import ShareButton from "@/components/ShareButton";
 import { Badge } from "@/components/ui";
 import { formatEventDate, goingLabel, isEventFull } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +17,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Cleanup event · CleanUp Map" };
 
 type EventPageData = CleanupEvent & {
-  spot: Pick<Spot, "id" | "title" | "address" | "before_photo_url">;
+  spot: Pick<Spot, "id" | "title" | "address" | "before_photo_url" | "after_photo_url">;
   organizer: PublicProfile | null;
   event_attendees: { user_id: string; profile: PublicProfile | null }[];
 };
@@ -36,7 +39,7 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
     supabase
       .from("events")
       .select(
-        "*, spot:spots(id, title, address, before_photo_url), organizer:profiles!organizer_id(username, avatar_url), event_attendees(user_id, profile:profiles(username, avatar_url))",
+        "*, spot:spots(id, title, address, before_photo_url, after_photo_url), organizer:profiles!organizer_id(username, avatar_url), event_attendees(user_id, profile:profiles(username, avatar_url))",
       )
       .eq("id", id)
       .order("joined_at", { referencedTable: "event_attendees" })
@@ -50,16 +53,36 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
   const going = event.event_attendees.length;
   const past = new Date(event.starts_at) < new Date();
   const open = event.status === "scheduled" && !past;
+  const completed = event.status === "completed";
+  const { before_photo_url: before, after_photo_url: after } = event.spot;
 
   return (
     <article className="overflow-clip rounded-2xl border border-line bg-white shadow-sm">
-      {event.spot.before_photo_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={event.spot.before_photo_url} alt={`Photo of ${event.spot.title}`} className="aspect-[21/9] w-full object-cover" />
+      {completed && before && after ? (
+        <BeforeAfterSlider before={before} after={after} title={event.spot.title} className="rounded-none" />
+      ) : (
+        before && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={before} alt={`Photo of ${event.spot.title}`} className="aspect-[21/9] w-full object-cover" />
+        )
       )}
 
       <div className="space-y-6 p-5 sm:p-8">
         {event.status === "cancelled" && <Banner tone="red">This event was cancelled.</Banner>}
+        {completed && (
+          <div className="flex flex-col gap-3 rounded-xl bg-blue-50 p-3.5 sm:flex-row sm:items-center">
+            <p role="status" className="flex flex-1 items-center gap-2 text-sm font-medium text-blue-900">
+              <Sparkles className="size-4.5 shrink-0 text-clean" aria-hidden />
+              Cleanup completed · {event.bags_collected ?? 0} {event.bags_collected === 1 ? "bag" : "bags"} collected
+            </p>
+            <ShareButton
+              title={`${event.title}: done!`}
+              text={`We collected ${event.bags_collected ?? 0} bags of litter. See the before & after on CleanUp Map:`}
+              path={`/events/${event.id}`}
+              className="shrink-0"
+            />
+          </div>
+        )}
         {event.status === "scheduled" && past && <Banner tone="slate">This event has already started.</Banner>}
 
         <header className="space-y-3">
@@ -131,8 +154,14 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
           editable={event.status === "scheduled"}
         />
 
+        {userId && userId === event.organizer_id && event.status === "scheduled" && (
+          <EventResultsForm eventId={event.id} userId={userId} />
+        )}
+
         <section aria-label="Who's going" className="space-y-3 border-t border-line pt-6">
-          <h3 className="text-sm font-semibold">Who&rsquo;s going ({going})</h3>
+          <h3 className="text-sm font-semibold">
+            {completed ? "Who took part" : "Who’s going"} ({going})
+          </h3>
           {going === 0 ? (
             <p className="text-sm text-muted">No one yet. Be the first!</p>
           ) : (

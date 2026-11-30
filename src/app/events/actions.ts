@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { localInputToIso, parseSupplies } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
-import { type FieldErrors, validateEvent } from "@/lib/validation";
+import { type FieldErrors, validateEvent, validateResults } from "@/lib/validation";
 
 export type EventFormValues = {
   title: string;
@@ -146,5 +146,37 @@ export async function leaveEvent(eventId: string): Promise<{ message?: string }>
   if (error) return { message: "Could not leave the event. Please try again." };
 
   revalidateEventPages(eventId);
+  return {};
+}
+
+export type ResultsState = { errors?: FieldErrors; message?: string };
+
+/** Post results: after photo + bags. complete_event() (0005) marks the event completed and the spot clean. */
+export async function postResults(_prev: ResultsState, formData: FormData): Promise<ResultsState> {
+  const { supabase, userId } = await currentUserId();
+  if (!userId) return { message: "Your session expired. Please log in again." };
+
+  const eventId = String(formData.get("eventId") ?? "");
+  const input = { bags: String(formData.get("bags") ?? "").trim(), photoUrl: String(formData.get("photoUrl") ?? "") };
+  const photoFolder = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/spot-photos/${userId}/`;
+  const errors = validateResults(input, photoFolder);
+  if (Object.keys(errors).length > 0) return { errors };
+
+  const { error } = await supabase.rpc("complete_event", {
+    p_event_id: eventId,
+    p_bags: Number(input.bags),
+    p_after_photo_url: input.photoUrl,
+  });
+  if (error) {
+    const known: Record<string, string> = {
+      not_organizer: "Only the organizer can post results.",
+      event_not_open: "Results were already posted, or the event was cancelled.",
+    };
+    return { message: known[error.message] ?? "Could not post the results. Please try again." };
+  }
+
+  revalidateEventPages(eventId);
+  revalidatePath("/");
+  revalidatePath("/dashboard");
   return {};
 }

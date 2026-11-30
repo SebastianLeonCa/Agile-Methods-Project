@@ -1,8 +1,10 @@
 "use client";
 
-import { Calendar, CalendarClock, CalendarPlus, ChevronRight, CircleCheck, Flag, MapPin, X } from "lucide-react";
+import { Calendar, CalendarClock, CalendarPlus, ChevronRight, CircleCheck, Flag, MapPin, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import ShareButton from "@/components/ShareButton";
 import { Badge, buttonClass, secondaryButtonClass } from "@/components/ui";
 import { formatEventDate } from "@/lib/events";
 import type { Spot, SpotEvent, SpotStatus, Urgency } from "@/lib/types";
@@ -44,6 +46,7 @@ type Props = {
 /** Floating card on desktop (slides in from the right), bottom sheet with a drag handle on mobile. */
 export default function SpotDetails({ spot, onClose, confirmations, events = [], onOrganize }: Props) {
   const [drag, setDrag] = useState<{ startY: number; dy: number } | null>(null);
+  const photo = spot.before_photo_url ?? spot.after_photo_url;
 
   const handlers = {
     onPointerDown: (e: React.PointerEvent) => {
@@ -73,11 +76,10 @@ export default function SpotDetails({ spot, onClose, confirmations, events = [],
 
       <div className="min-h-0 overflow-y-auto px-4 pb-6 sm:pt-4">
         <div className="relative">
-          {spot.before_photo_url && (
-            <div className={cn("grid gap-2", spot.after_photo_url && "grid-cols-2")}>
-              <Photo src={spot.before_photo_url} label={spot.after_photo_url ? "Before" : undefined} title={spot.title} />
-              {spot.after_photo_url && <Photo src={spot.after_photo_url} label="After" title={spot.title} />}
-            </div>
+          {spot.before_photo_url && spot.after_photo_url ? (
+            <BeforeAfterSlider before={spot.before_photo_url} after={spot.after_photo_url} title={spot.title} />
+          ) : (
+            photo && <Photo src={photo} label={spot.after_photo_url ? "After" : undefined} title={spot.title} />
           )}
           <button
             type="button"
@@ -85,7 +87,7 @@ export default function SpotDetails({ spot, onClose, confirmations, events = [],
             aria-label="Close details"
             className={cn(
               "inline-flex size-9 items-center justify-center rounded-full bg-white/95 text-ink shadow-md transition-colors duration-150 hover:bg-surface",
-              spot.before_photo_url ? "absolute top-2 right-2" : "float-right",
+              photo ? "absolute top-2 right-2" : "float-right",
             )}
           >
             <X className="size-4.5" aria-hidden />
@@ -122,6 +124,18 @@ export default function SpotDetails({ spot, onClose, confirmations, events = [],
           </div>
         </dl>
 
+        {spot.status === "clean" && (
+          <section aria-label="Cleaned up" className="mt-4 flex items-center gap-3 rounded-xl bg-blue-50 p-3.5">
+            <Sparkles className="size-5 shrink-0 text-clean" aria-hidden />
+            <p className="flex-1 text-sm font-medium text-blue-900">Cleaned up by the community!</p>
+            <ShareButton
+              title={`${spot.title} is clean!`}
+              text={`This spot was cleaned up by volunteers on CleanUp Map. See the before & after:`}
+              path={`/map?spot=${spot.id}`}
+              className="shrink-0 px-3 py-2"
+            />
+          </section>
+        )}
         {spot.status !== "clean" && (events.length > 0 || onOrganize) && <Cleanups events={events} onOrganize={onOrganize} />}
         {confirmations && spot.status !== "clean" && <StillDirty {...confirmations} />}
       </div>

@@ -115,3 +115,18 @@ export function validateEvent(
   }
   return errors;
 }
+
+export const MAX_BAGS = 10000;
+
+export function validateResults(input: { bags: string; photoUrl: string }, photoFolder: string): FieldErrors {
+  const errors: FieldErrors = {};
+  const n = Number(input.bags);
+  if (input.bags === "" || !Number.isInteger(n) || n < 0 || n > MAX_BAGS) {
+    errors.bags = "Enter how many bags were collected (a whole number, 0 or more).";
+  }
+  if (!input.photoUrl) errors.photo = "Add an “after” photo.";
+  else if (!input.photoUrl.startsWith(photoFolder) || input.photoUrl.includes("..")) {
+    errors.photo = "Invalid photo. Please upload it again.";
+  }
+  return errors;
+}

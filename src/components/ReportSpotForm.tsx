@@ -4,7 +4,7 @@ import { Camera, LoaderCircle, MapPin, Trash2, X } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { reportSpot, type ReportState } from "@/app/map/actions";
 import type { LatLng } from "@/components/LocationPicker";
-import { Alert, buttonClass, Field, inputClass, secondaryButtonClass } from "@/components/ui";
+import { Alert, buttonClass, chipClass, Field, inputClass, secondaryButtonClass } from "@/components/ui";
 import { reverseGeocode } from "@/lib/geocode";
 import { compressImage } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
@@ -18,9 +18,6 @@ const URGENCY_CHOICE: Record<Urgency, { label: string; dot: string }> = {
   medium: { label: "Medium", dot: "bg-medium" },
   high: { label: "High", dot: "bg-high" },
 };
-
-const chipClass =
-  "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface has-checked:border-brand has-checked:bg-brand-soft has-checked:text-green-900 has-focus-visible:ring-4 has-focus-visible:ring-brand/20";
 
 type Props = {
   userId: string;

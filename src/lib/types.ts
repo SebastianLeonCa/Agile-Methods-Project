@@ -94,3 +94,17 @@ export type EventComment = {
   body: string;
   created_at: string;
 };
+
+export type NotificationKind = "new_spot_near_me" | "spot_cleaned" | "event_reminder";
+
+export type AppNotification = {
+  id: string;
+  user_id: string;
+  kind: NotificationKind;
+  payload: { spot_id?: string; event_id?: string; title?: string; distance_km?: number; starts_at?: string };
+  read_at: string | null;
+  created_at: string;
+};
+
+export const REPORT_TARGETS = ["spot", "event", "comment"] as const;
+export type ReportTarget = (typeof REPORT_TARGETS)[number];

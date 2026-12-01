@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/utils";
-import { type FieldErrors, validateSignup } from "@/lib/validation";
+import { type FieldErrors, signupErrorMessage, validateSignup } from "@/lib/validation";
 
 export type SignupState = {
   errors?: FieldErrors;
@@ -39,15 +39,7 @@ export async function signUp(_prev: SignupState, formData: FormData): Promise<Si
     },
   });
 
-  if (error) {
-    const message =
-      error.code === "over_email_send_rate_limit"
-        ? "Too many sign-ups right now. Please try again in an hour."
-        : error.code === "weak_password"
-          ? "That password is too weak. Try a longer one."
-          : "Could not sign up. Please try again.";
-    return { message, values };
-  }
+  if (error) return { message: signupErrorMessage(error.code), values };
   return { sentTo: input.email };
 }
 

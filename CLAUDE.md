@@ -127,6 +127,8 @@ Folders are created in the sprint that first needs them.
 - Server-only env vars: `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` (also set in Vercel for the cron job).
 - Local Node must be ≥ 22.22 for the jsdom unit tests (CI uses the latest Node 22).
 - Free Supabase email sends only a few emails/hour: create test users in the dashboard with "Auto Confirm".
+  For live demos, sign-ups can be paused in Supabase ("Allow new users to sign up" off): `signupErrorMessage()` shows a
+  friendly "Sign-ups are paused" message for `signup_disabled`.
   The logged-in e2e test needs `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` (`.env.local` locally, GitHub secrets in CI).
   Friends and "non-owner" e2e tests also need a second user: `E2E_TEST_EMAIL_2` / `E2E_TEST_PASSWORD_2` (skipped without).
 - Mobile first: everything must work at 375px wide and on desktop.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateProfile, validateSignup } from "@/lib/validation";
+import { signupErrorMessage, validateProfile, validateSignup } from "@/lib/validation";
 
 const goodSignup = { username: "panther_99", email: "ana@cmu.edu", password: "longenough", confirmPassword: "longenough" };
 
@@ -40,5 +40,19 @@ describe("validateProfile", () => {
 
   it("rejects a home area over 100 characters", () => {
     expect(validateProfile({ ...goodProfile, homeArea: "x".repeat(101) })).toHaveProperty("homeArea");
+  });
+});
+
+describe("signupErrorMessage", () => {
+  it("explains paused sign-ups instead of a generic error", () => {
+    expect(signupErrorMessage("signup_disabled")).toBe(
+      "Sign-ups are paused right now. You can still explore the map and events without an account.",
+    );
+  });
+
+  it("keeps the email limit and weak password messages, and a fallback", () => {
+    expect(signupErrorMessage("over_email_send_rate_limit")).toMatch(/Too many sign-ups/);
+    expect(signupErrorMessage("weak_password")).toMatch(/too weak/);
+    expect(signupErrorMessage(undefined)).toBe("Could not sign up. Please try again.");
   });
 });

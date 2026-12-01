@@ -122,8 +122,8 @@ Folders are created in the sprint that first needs them.
   `organizer:profiles!organizer_id(...)`.
 - Stop local servers by port (`lsof -ti tcp:<port> | xargs kill`): killing `next start` leaves `next-server` running
   with the old build.
-- E2E map tests click a seeded pin by title (`SEED_PIN`), not `.first()`: user-reported spots can sit under the
-  floating bar on a phone.
+- E2E map tests open a seeded pin by title (`SEED_PIN`) with `dispatchEvent("click")`, not a positional click: the map
+  fits all spots, so user-reported spots change the zoom and pins can overlap or sit under the floating bar.
 - Server-only env vars: `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` (also set in Vercel for the cron job).
 - Local Node must be ≥ 22.22 for the jsdom unit tests (CI uses the latest Node 22).
 - Free Supabase email sends only a few emails/hour: create test users in the dashboard with "Auto Confirm".

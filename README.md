@@ -30,6 +30,15 @@ Everything works on a phone (375px) and on desktop.
   (e.g. the e2e test users). Create accounts in Supabase → Authentication → Add user → "Auto Confirm User".
 - In both accounts, open **Profile** and set the **home location** near Carnegie Mellon (tap the map, Save).
 - Use the desktop window for the main demo; resize it (or use the phone) to show the mobile layout.
+- **Pause sign-ups** if the audience will open the app: Supabase → Authentication → Sign In / Providers →
+  turn off **Allow new users to sign up** → Save. The free email service only sends a few confirmation emails
+  per hour, so many people signing up at once would fail, and pausing also keeps joke accounts and fake spots
+  off the map. Visitors can still browse everything; anyone trying to sign up sees
+  *"Sign-ups are paused right now…"*. Existing accounts can log in as usual.
+- The audience can follow along **without an account**: map, events, groups, live chat (read-only) and before & after.
+
+**After class**
+- Turn **Allow new users to sign up** back on.
 
 **1. See it: the map** (Sprints 1–2)
 1. Open the [live app](https://agile-methods-project.vercel.app): landing page with live impact numbers → **Explore the map**.

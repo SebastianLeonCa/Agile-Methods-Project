@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// A seeded spot (supabase/seed.sql) near the map center, so it is never under the floating bar on a phone,
-// whatever spots people have reported since.
+// A seeded spot (supabase/seed.sql). The map fits all spots, so where pins land (and which ones overlap or sit
+// under the floating bar on a phone) depends on what people have reported since. Tests therefore click the pin
+// element itself (`dispatchEvent`), which Leaflet handles like a tap, instead of clicking at its screen position.
 const SEED_PIN = '.spot-pin[title="Overflowing bins at Forbes & Craig"]';
 
 test("map shows pins, legend and attribution, and opens details for a clicked pin", async ({ page }) => {
@@ -16,7 +17,7 @@ test("map shows pins, legend and attribution, and opens details for a clicked pi
   const title = await pin.getAttribute("title");
   expect(title).toBeTruthy();
 
-  await pin.click();
+  await pin.dispatchEvent("click");
   const details = page.getByRole("complementary", { name: "Spot details" });
   await expect(details).toBeVisible();
   await expect(details.getByRole("heading", { name: title! })).toBeVisible();
@@ -55,7 +56,7 @@ test("going back and forth between pages keeps the map working", async ({ page }
     await expect(page.locator(".spot-pin").first()).toBeVisible();
   }
 
-  await page.locator(SEED_PIN).click();
+  await page.locator(SEED_PIN).dispatchEvent("click");
   await expect(page.getByRole("complementary", { name: "Spot details" })).toBeVisible();
   await expect(page.getByText("couldn’t load")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -98,7 +99,7 @@ test("visitors get a login prompt when they confirm a spot is still dirty", asyn
   await page.getByRole("group", { name: "Filter spots" }).getByRole("button", { name: "Needs cleanup" }).click();
   await page.keyboard.press("Escape");
 
-  await page.locator(SEED_PIN).click();
+  await page.locator(SEED_PIN).dispatchEvent("click");
   const details = page.getByRole("complementary", { name: "Spot details" });
   await details.getByRole("button", { name: "Confirm still dirty" }).click();
   await expect(page.getByRole("dialog", { name: "Log in to confirm a spot" })).toBeVisible();

@@ -146,3 +146,17 @@ export function validateComment(body: string): string | undefined {
   if (!text) return "Write a message first.";
   if (text.length > MAX_COMMENT) return `Messages can be up to ${MAX_COMMENT} characters.`;
 }
+
+/** What to tell the user when Supabase rejects a sign-up (by its error code). */
+export function signupErrorMessage(code: string | undefined): string {
+  switch (code) {
+    case "signup_disabled": // "Allow new users to sign up" is off in Supabase (e.g. during a live demo)
+      return "Sign-ups are paused right now. You can still explore the map and events without an account.";
+    case "over_email_send_rate_limit":
+      return "Too many sign-ups right now. Please try again in an hour.";
+    case "weak_password":
+      return "That password is too weak. Try a longer one.";
+    default:
+      return "Could not sign up. Please try again.";
+  }
+}

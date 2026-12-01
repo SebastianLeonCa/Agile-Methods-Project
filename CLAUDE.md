@@ -48,6 +48,9 @@ src/app/events/            /events (near you + My events), new/ (?spot=), [id]/ 
 src/app/events/actions.ts  server actions: create/update/cancel/join/leave event, `postResults`
 src/lib/events.ts          pure event helpers: `isEventFull`, `sortEventsByDistance`, Eastern-time date conversion
 src/lib/community.ts       pure helpers: `friendState`, `groupFriendships`, `mergeComment` (chat), `timeAgo`
+src/lib/notifications.ts   `describeNotification()`, unread badge, safety tips, report reasons
+src/app/api/cron/reminders/route.ts  daily event reminders (Vercel Cron in vercel.json, `CRON_SECRET`, service-role key)
+src/app/safety/actions.ts  server actions: `reportContent`, `flagDangerousWaste`
 src/lib/impact.ts          pure `computeImpact()` / `computeBadges()` for the dashboard (no badges table)
 src/proxy.ts               Next 16's renamed middleware: refreshes the Supabase session, guards protected pages
 src/lib/supabase/          client.ts (browser), server.ts (server), middleware.ts (session refresh, used by proxy.ts)
@@ -106,6 +109,14 @@ Folders are created in the sprint that first needs them.
   group cleanups need membership (insert policy + trigger when the group changes). Friendships: one row per pair
   (`user_id` asked `friend_id`), visible only to the two. `EventChat` subscribes to `event_comments` via Realtime
   (inserts filtered by event; deletes unfiltered) and dedupes with `mergeComment`.
+- Notifications (0007): rows are only created by DB triggers (new spot within 5 km of home, spot cleaned) and by
+  `send_event_reminders()` (service role only, called by the cron route; a unique index stops duplicate reminders).
+  Deleting a spot/event deletes its notifications, so e2e test spots don't linger in real users' bells.
+  `NotificationBell` must call `supabase.realtime.setAuth(token)` before subscribing: notifications are private
+  (RLS), and a channel that connects before the session loads is anonymous and gets nothing.
+- Safety: `SafetyTipsModal` before every "I'm going"; `dangerous_waste` adds `.pin-danger` to the pin and a warning;
+  `ReportButton` writes `content_reports` (only moderators see others' reports, in the Supabase dashboard).
+- Dialogs use `Modal` (portal to <body>, Escape handled in the capture phase so it doesn't also close the map panel).
 - Ids from the browser that go into PostgREST filters (`.or(...)`) are checked with `isUuid()`.
 - Supabase embeds: `events` ↔ `profiles` has two paths (organizer_id and event_attendees), so name the FK:
   `organizer:profiles!organizer_id(...)`.
@@ -113,6 +124,7 @@ Folders are created in the sprint that first needs them.
   with the old build.
 - E2E map tests click a seeded pin by title (`SEED_PIN`), not `.first()`: user-reported spots can sit under the
   floating bar on a phone.
+- Server-only env vars: `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` (also set in Vercel for the cron job).
 - Local Node must be ≥ 22.22 for the jsdom unit tests (CI uses the latest Node 22).
 - Free Supabase email sends only a few emails/hour: create test users in the dashboard with "Auto Confirm".
   The logged-in e2e test needs `E2E_TEST_EMAIL` / `E2E_TEST_PASSWORD` (`.env.local` locally, GitHub secrets in CI).

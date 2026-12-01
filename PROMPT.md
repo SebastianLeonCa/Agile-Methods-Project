@@ -416,7 +416,7 @@ Steps:
 - **Users can comment on events** and use a **live event chat** (Supabase Realtime on `event_comments`).
 - Tests: RLS-sensitive actions tested via e2e (non-owner cannot edit a group).
 
-### Sprint 7 — Notifications & Safety
+### Sprint 7 — Notifications & Safety ✅ done
 - **In-app notifications** (bell icon with unread count, Supabase Realtime):
   "New spot near me" (within 5 km of home location), "Your reported spot got cleaned!".
 - **Event reminder 1 day before:** Vercel Cron (once a day) calls `/api/cron/reminders`, protected by

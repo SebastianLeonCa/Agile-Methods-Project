@@ -4,6 +4,7 @@ import { LogIn, MessagesSquare, SendHorizontal, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AuthPromptModal from "@/components/AuthPromptModal";
 import Avatar from "@/components/Avatar";
+import ReportButton from "@/components/ReportButton";
 import { buttonClass, inputClass, secondaryButtonClass } from "@/components/ui";
 import { mergeComment, timeAgo } from "@/lib/community";
 import { createClient } from "@/lib/supabase/client";
@@ -133,6 +134,7 @@ export default function EventChat({ eventId, userId, initial }: Props) {
                     >
                       {m.body}
                     </p>
+                    {!mine && <ReportButton target="comment" targetId={m.id} userId={userId} next={`/events/${eventId}`} compact />}
                     {mine && (
                       <button
                         type="button"

@@ -1,12 +1,14 @@
 "use client";
 
-import { Calendar, CalendarClock, CalendarPlus, ChevronRight, CircleCheck, Flag, MapPin, Sparkles, X } from "lucide-react";
+import { Calendar, CalendarClock, CalendarPlus, ChevronRight, CircleCheck, Flag, MapPin, Sparkles, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import ReportButton from "@/components/ReportButton";
 import ShareButton from "@/components/ShareButton";
 import { Badge, buttonClass, secondaryButtonClass } from "@/components/ui";
 import { formatEventDate } from "@/lib/events";
+import { DANGEROUS_WASTE_TIP } from "@/lib/notifications";
 import type { Spot, SpotEvent, SpotStatus, Urgency } from "@/lib/types";
 import { cn, formatDate, STATUS_LABEL, TYPE_LABEL, URGENCY_LABEL } from "@/lib/utils";
 
@@ -41,10 +43,15 @@ type Props = {
   events?: SpotEvent[];
   /** "Organize a cleanup"; not shown for clean spots. */
   onOrganize?: () => void;
+  /** "Flag dangerous waste" for spots not flagged yet; not shown for clean spots. */
+  onFlagDangerous?: () => void;
+  flagPending?: boolean;
+  /** Shows "Report this spot" (null = visitor, who gets a login prompt). */
+  userId?: string | null;
 };
 
 /** Floating card on desktop (slides in from the right), bottom sheet with a drag handle on mobile. */
-export default function SpotDetails({ spot, onClose, confirmations, events = [], onOrganize }: Props) {
+export default function SpotDetails({ spot, onClose, confirmations, events = [], onOrganize, onFlagDangerous, flagPending, userId }: Props) {
   const [drag, setDrag] = useState<{ startY: number; dy: number } | null>(null);
   const photo = spot.before_photo_url ?? spot.after_photo_url;
 
@@ -105,6 +112,13 @@ export default function SpotDetails({ spot, onClose, confirmations, events = [],
           <Badge className={STATUS_BADGE[spot.status]}>{STATUS_LABEL[spot.status]}</Badge>
         </div>
 
+        {spot.dangerous_waste && spot.status !== "clean" && (
+          <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            <TriangleAlert className="mt-0.5 size-4.5 shrink-0 text-medium" aria-hidden />
+            {DANGEROUS_WASTE_TIP}
+          </p>
+        )}
+
         {spot.description && <p className="mt-4 text-sm leading-relaxed text-slate-700">{spot.description}</p>}
 
         <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm text-muted">
@@ -138,6 +152,27 @@ export default function SpotDetails({ spot, onClose, confirmations, events = [],
         )}
         {spot.status !== "clean" && (events.length > 0 || onOrganize) && <Cleanups events={events} onOrganize={onOrganize} />}
         {confirmations && spot.status !== "clean" && <StillDirty {...confirmations} />}
+
+        {((onFlagDangerous && !spot.dangerous_waste && spot.status !== "clean") ||
+          (userId !== undefined && userId !== spot.created_by)) && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            {onFlagDangerous && !spot.dangerous_waste && spot.status !== "clean" ? (
+              <button
+                type="button"
+                onClick={onFlagDangerous}
+                disabled={flagPending}
+                className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-amber-800 transition-colors duration-150 hover:bg-amber-50 disabled:opacity-60"
+              >
+                <TriangleAlert className="size-3.5" aria-hidden /> {flagPending ? "Flagging…" : "Flag dangerous waste"}
+              </button>
+            ) : (
+              <span />
+            )}
+            {userId !== undefined && userId !== spot.created_by && (
+              <ReportButton target="spot" targetId={spot.id} userId={userId} next={`/map?spot=${spot.id}`} />
+            )}
+          </div>
+        )}
       </div>
     </aside>
   );

@@ -13,7 +13,7 @@ export default function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-1 sm:gap-6">
           <Link href="/" aria-label="CleanUp Map home" className="rounded-xl">
-            <Logo />
+            <Logo compact />
           </Link>
           <nav aria-label="Main" className="flex items-center gap-1">
             <Link href="/map" className={navLinkClass}>

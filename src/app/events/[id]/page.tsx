@@ -1,4 +1,4 @@
-import { CalendarClock, ExternalLink, HandHeart, MapPin, Package, Sparkles, Users, UsersRound } from "lucide-react";
+import { CalendarClock, ExternalLink, HandHeart, MapPin, Package, Sparkles, TriangleAlert, Users, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,9 +8,11 @@ import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import EventActions from "@/components/EventActions";
 import EventChat, { type ChatMessage } from "@/components/EventChat";
 import EventResultsForm from "@/components/EventResultsForm";
+import ReportButton from "@/components/ReportButton";
 import ShareButton from "@/components/ShareButton";
 import { Badge } from "@/components/ui";
 import { formatEventDate, goingLabel, isEventFull } from "@/lib/events";
+import { DANGEROUS_WASTE_TIP } from "@/lib/notifications";
 import { createClient } from "@/lib/supabase/server";
 import type { CleanupEvent, PublicProfile, Spot } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -18,7 +20,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Cleanup event · CleanUp Map" };
 
 type EventPageData = CleanupEvent & {
-  spot: Pick<Spot, "id" | "title" | "address" | "before_photo_url" | "after_photo_url">;
+  spot: Pick<Spot, "id" | "title" | "address" | "before_photo_url" | "after_photo_url" | "dangerous_waste">;
   organizer: PublicProfile | null;
   group: { id: string; name: string } | null;
   event_attendees: { user_id: string; profile: PublicProfile | null }[];
@@ -41,7 +43,7 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
     supabase
       .from("events")
       .select(
-        "*, spot:spots(id, title, address, before_photo_url, after_photo_url), organizer:profiles!organizer_id(username, avatar_url), group:groups(id, name), event_attendees(user_id, profile:profiles(username, avatar_url))",
+        "*, spot:spots(id, title, address, before_photo_url, after_photo_url, dangerous_waste), organizer:profiles!organizer_id(username, avatar_url), group:groups(id, name), event_attendees(user_id, profile:profiles(username, avatar_url))",
       )
       .eq("id", id)
       .order("joined_at", { referencedTable: "event_attendees" })
@@ -77,6 +79,12 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
 
       <div className="space-y-6 p-5 sm:p-8">
         {event.status === "cancelled" && <Banner tone="red">This event was cancelled.</Banner>}
+        {event.spot.dangerous_waste && !completed && (
+          <p role="alert" className="flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-3 text-sm text-amber-900">
+            <TriangleAlert className="mt-0.5 size-4.5 shrink-0 text-medium" aria-hidden />
+            {DANGEROUS_WASTE_TIP}
+          </p>
+        )}
         {completed && (
           <div className="flex flex-col gap-3 rounded-xl bg-blue-50 p-3.5 sm:flex-row sm:items-center">
             <p role="status" className="flex flex-1 items-center gap-2 text-sm font-medium text-blue-900">
@@ -110,6 +118,9 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
               <Avatar profile={event.organizer} size={24} />
               Organized by <span className="font-medium text-ink">{event.organizer.username}</span>
             </p>
+          )}
+          {userId !== event.organizer_id && (
+            <ReportButton target="event" targetId={event.id} userId={userId} next={`/events/${event.id}`} />
           )}
         </header>
 
@@ -169,6 +180,7 @@ async function EventLoader({ params }: Pick<PageProps<"/events/[id]">, "params">
           full={isEventFull(going, event.max_volunteers)}
           open={open}
           editable={event.status === "scheduled"}
+          dangerous={event.spot.dangerous_waste}
         />
 
         {userId && userId === event.organizer_id && event.status === "scheduled" && (

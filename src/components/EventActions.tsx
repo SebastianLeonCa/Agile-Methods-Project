@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useLayoutEffect, useState, useTransition } from "react";
 import { cancelEvent, joinEvent, leaveEvent } from "@/app/events/actions";
 import AuthPromptModal from "@/components/AuthPromptModal";
+import SafetyTipsModal from "@/components/SafetyTipsModal";
 import { Alert, buttonClass, secondaryButtonClass } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -19,14 +20,17 @@ type Props = {
   open: boolean;
   /** Scheduled: the organizer can still edit or cancel. */
   editable: boolean;
+  /** The spot has dangerous waste: extra warning in the safety tips. */
+  dangerous?: boolean;
 };
 
 /** "I'm going" / "Leave event" for everyone, plus Edit and Cancel for the organizer. */
-export default function EventActions({ eventId, userId, isOrganizer, going, full, open, editable }: Props) {
+export default function EventActions({ eventId, userId, isOrganizer, going, full, open, editable, dangerous = false }: Props) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState("");
   const [authPrompt, setAuthPrompt] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [safetyTips, setSafetyTips] = useState(false);
   const closeAuthPrompt = useCallback(() => setAuthPrompt(false), []);
 
   // Next keeps this page alive while hidden; don't bring back a stale prompt or message.
@@ -34,6 +38,7 @@ export default function EventActions({ eventId, userId, isOrganizer, going, full
     () => () => {
       setAuthPrompt(false);
       setConfirmCancel(false);
+      setSafetyTips(false);
       setMessage("");
     },
     [],
@@ -45,12 +50,14 @@ export default function EventActions({ eventId, userId, isOrganizer, going, full
       const result = await action(eventId);
       setMessage(result.message ?? "");
       setConfirmCancel(false);
+      setSafetyTips(false);
     });
   }
 
+  // Safety tips are shown before joining every cleanup.
   function onJoin() {
     if (!userId) return setAuthPrompt(true);
-    run(joinEvent);
+    setSafetyTips(true);
   }
 
   return (
@@ -106,6 +113,9 @@ export default function EventActions({ eventId, userId, isOrganizer, going, full
         </div>
       )}
 
+      {safetyTips && (
+        <SafetyTipsModal dangerous={dangerous} pending={pending} onConfirm={() => run(joinEvent)} onClose={() => setSafetyTips(false)} />
+      )}
       {authPrompt && <AuthPromptModal action="join this cleanup" next={`/events/${eventId}`} onClose={closeAuthPrompt} />}
     </div>
   );

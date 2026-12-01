@@ -134,6 +134,26 @@ h3 {
   width: 16px;
   height: 16px;
 }
+.pin { position: relative; }
+/* Dangerous waste badge (top-right of the pin). */
+.pin .pin-danger {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  color: var(--color-ink);
+  border: 2px solid #fff;
+}
+.pin .pin-danger svg {
+  width: 10px;
+  height: 10px;
+}
 .spot-pin:hover .pin {
   transform: scale(1.18);
 }

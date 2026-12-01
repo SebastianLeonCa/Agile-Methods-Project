@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, LoaderCircle, MapPin, Trash2, X } from "lucide-react";
+import { Camera, LoaderCircle, MapPin, Trash2, TriangleAlert, X } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { reportSpot, type ReportState } from "@/app/map/actions";
 import type { LatLng } from "@/components/LocationPicker";
@@ -158,6 +158,16 @@ export default function ReportSpotForm({ userId, pin, onCancel, onReported }: Pr
           </div>
           {errors.urgency && <p className="text-sm text-red-700">{errors.urgency}</p>}
         </fieldset>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 transition-colors duration-150 hover:bg-surface has-checked:border-medium has-checked:bg-amber-50">
+          <input type="checkbox" name="dangerousWaste" defaultChecked={values?.dangerousWaste} className="mt-0.5 size-4 accent-amber-500" />
+          <span className="text-sm">
+            <span className="flex items-center gap-1.5 font-medium">
+              <TriangleAlert className="size-4 text-medium" aria-hidden /> Dangerous waste
+            </span>
+            <span className="text-muted">Needles, syringes, chemicals or other hazardous items. Don&rsquo;t touch them.</span>
+          </span>
+        </label>
 
         <Field label="Description (optional)" name="description" error={errors.description}>
           <textarea id="description" name="description" defaultValue={values?.description} rows={3} maxLength={1000} className={inputClass} />

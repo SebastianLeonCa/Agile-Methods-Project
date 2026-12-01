@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AvatarMenu from "@/components/AvatarMenu";
+import NotificationBell from "@/components/NotificationBell";
 import { buttonClass, ghostButtonClass } from "@/components/ui";
 import { getCurrentProfile } from "@/lib/auth";
 
@@ -19,5 +20,10 @@ export default async function UserMenu() {
       </div>
     );
   }
-  return <AvatarMenu username={profile.username} avatarUrl={profile.avatar_url} />;
+  return (
+    <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+      <NotificationBell userId={profile.id} />
+      <AvatarMenu username={profile.username} avatarUrl={profile.avatar_url} />
+    </div>
+  );
 }

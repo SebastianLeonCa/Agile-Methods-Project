@@ -16,6 +16,9 @@ jobs:
       E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
       E2E_TEST_EMAIL_2: ${{ secrets.E2E_TEST_EMAIL_2 }}
       E2E_TEST_PASSWORD_2: ${{ secrets.E2E_TEST_PASSWORD_2 }}
+      # Server-only: the reminder job's e2e test calls /api/cron/reminders with the secret.
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
